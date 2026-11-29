@@ -35,7 +35,7 @@ class Prompter:
         marked = tuple(index[key] for key in chosen if key in index)
         try:
             picked = self._fzf.search(messages.LABEL_DEPENDENCIES, rows, messages.DEPS_HEADER,
-                                      marked)
+                                      marked, NONE_KEY)
         except GoBack as back:
             raise GoBack(_real(back.kept or [])) from back
         return _real(picked)

@@ -11,7 +11,7 @@ class FakeFzf:
         self.marked = None
         self.rows = None
 
-    def search(self, prompt, rows, header, marked=()):
+    def search(self, prompt, rows, header, marked=(), placeholder=None):
         self.rows, self.marked = rows, marked
         return self.picked
 
@@ -73,7 +73,7 @@ class DependenciesTest(unittest.TestCase):
 
     def test_back_drops_none_row_from_kept_marks(self):
         class BackFzf(FakeFzf):
-            def search(self, prompt, rows, header, marked=()):
+            def search(self, prompt, rows, header, marked=(), placeholder=None):
                 raise GoBack([NONE_KEY, "web"])
 
         with self.assertRaises(GoBack) as raised:

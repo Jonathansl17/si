@@ -25,12 +25,14 @@ class ReorderTest(unittest.TestCase):
         self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.dir)], check=True))
         self.rows, self.order = self.dir / "rows", self.dir / "order"
         self.picked, self.count = self.dir / "picked", self.dir / "count"
+        self.placeholder = self.dir / "placeholder"
         marks_on_top.write_lines(self.rows, ROWS)
+        marks_on_top.write_lines(self.placeholder, [])
 
     def reorder(self, picked: list[str], selected: int) -> str:
         marks_on_top.write_lines(self.picked, picked)
         return run_script(marks_on_top.REORDER, self.rows, self.order, self.picked,
-                          self.count, selected=selected)
+                          self.count, self.placeholder, selected=selected)
 
     def test_marked_rows_move_to_top_in_marking_order(self):
         action = self.reorder([ROWS[3], ROWS[1]], selected=2)
@@ -38,6 +40,16 @@ class ReorderTest(unittest.TestCase):
                          [ROWS[3], ROWS[1], ROWS[0], ROWS[2]])
         self.assertEqual(self.count.read_text().strip(), "2")
         self.assertEqual(action, f"reload(cat '{self.order}')")
+
+    def test_placeholder_hidden_while_something_is_marked(self):
+        marks_on_top.write_lines(self.placeholder, [ROWS[0]])
+        self.reorder([ROWS[2]], selected=1)
+        self.assertEqual(self.order.read_text().splitlines(), [ROWS[2], ROWS[1], ROWS[3]])
+
+    def test_placeholder_back_when_nothing_is_marked(self):
+        marks_on_top.write_lines(self.placeholder, [ROWS[0]])
+        self.reorder([ROWS[2]], selected=0)
+        self.assertEqual(self.order.read_text().splitlines(), ROWS)
 
     def test_unmarking_everything_restores_natural_order(self):
         # With no marks fzf passes the row under the cursor, which must not move up.
@@ -59,6 +71,11 @@ class OnTopTest(unittest.TestCase):
     def test_marked_rows_first_in_given_order(self):
         rows = [Row(key, ()) for key in ("-", "web", "jpa", "lombok")]
         self.assertEqual([r.key for r in on_top(rows, (3, 1))], ["lombok", "web", "-", "jpa"])
+
+    def test_placeholder_dropped_only_when_something_is_marked(self):
+        rows = [Row(key, ()) for key in ("-", "web", "jpa")]
+        self.assertEqual([r.key for r in on_top(rows, (2,), "-")], ["jpa", "web"])
+        self.assertEqual([r.key for r in on_top(rows, (), "-")], ["-", "web", "jpa"])
 
     def test_no_marks_keeps_order(self):
         rows = [Row(key, ()) for key in ("-", "web")]

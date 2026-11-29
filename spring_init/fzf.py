@@ -35,14 +35,17 @@ class Fzf:
         return self._run(rows, self._base(prompt, header) + self._menu_options())[0]
 
     def search(self, prompt: str, rows: list[Row], header: str,
-               marked: tuple[int, ...] = ()) -> list[str]:
+               marked: tuple[int, ...] = (), placeholder: str | None = None) -> list[str]:
         """Fuzzy multi-select; rows at the 0-based `marked` indexes start selected.
 
-        Marked rows are always listed first, in the order they were marked.
+        Marked rows are always listed first, in the order they were marked. The row
+        whose key is `placeholder` is listed only while nothing is marked.
         """
-        ordered = on_top(rows, marked)
+        ordered = on_top(rows, marked, placeholder)
+        hidden = next((_line(r) for r in rows if r.key == placeholder), None)
         with tempfile.TemporaryDirectory(prefix=config.TEMP_PREFIX) as workdir:
-            binds = marks_on_top.binds(Path(workdir), list(map(_line, rows)), len(marked))
+            binds = marks_on_top.binds(Path(workdir), list(map(_line, rows)), len(marked),
+                                       hidden)
             command = self._base(prompt, header) + self._search_options() + binds
             return self._run(ordered, command)
 
@@ -83,9 +86,14 @@ class Fzf:
         ]
 
 
-def on_top(rows: list[Row], marked: tuple[int, ...]) -> list[Row]:
-    """Rows at the `marked` indexes first, in that order, then the rest."""
-    rest = [row for index, row in enumerate(rows) if index not in marked]
+def on_top(rows: list[Row], marked: tuple[int, ...],
+           placeholder: str | None = None) -> list[Row]:
+    """Rows at the `marked` indexes first, in that order, then the rest.
+
+    The `placeholder` row is dropped when something is marked.
+    """
+    rest = [row for index, row in enumerate(rows)
+            if index not in marked and not (marked and row.key == placeholder)]
     return [rows[index] for index in marked] + rest
 
 
