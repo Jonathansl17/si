@@ -20,6 +20,7 @@ FZF_HEIGHT = "60%"
 FZF_FIELD_SEPARATOR = "\t"
 FZF_TABSTOP = "2"
 FZF_SHELL = "sh -c"
+TEMP_PREFIX = "si-"
 
 BACK_KEY = "q"
 BACK_SENTINEL = "<si:back>"

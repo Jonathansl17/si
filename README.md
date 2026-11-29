@@ -32,7 +32,8 @@ edit. Name and Description are not on the form, so they are flag-only.
 Dependencies are a fuzzy search: type `jpa`, press TAB to add it, type
 `postgres`, TAB, and ENTER when done. Only dependencies compatible with the
 chosen Spring Boot version are listed, and the bottom pane shows each one's
-description.
+description. Marked dependencies move to the top of the list, in the
+order you added them, so you always see what is selected.
 
 | Key | Action |
 | --- | --- |

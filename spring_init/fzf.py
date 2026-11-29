@@ -2,9 +2,11 @@
 
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass
+from pathlib import Path
 
-from . import config, messages
+from . import config, marks_on_top, messages
 from .errors import AbortedError, GoBack, SiError
 
 _BACK_ACTION = f"print({config.BACK_SENTINEL})+accept"
@@ -34,12 +36,15 @@ class Fzf:
 
     def search(self, prompt: str, rows: list[Row], header: str,
                marked: tuple[int, ...] = ()) -> list[str]:
-        """Fuzzy multi-select; rows at the 0-based `marked` indexes start selected."""
-        command = self._base(prompt, header) + self._search_options()
-        if marked:
-            toggles = "+".join(f"pos({index + 1})+toggle" for index in marked)
-            command += ["--bind", f"load:{toggles}+first"]
-        return self._run(rows, command)
+        """Fuzzy multi-select; rows at the 0-based `marked` indexes start selected.
+
+        Marked rows are always listed first, in the order they were marked.
+        """
+        ordered = on_top(rows, marked)
+        with tempfile.TemporaryDirectory(prefix=config.TEMP_PREFIX) as workdir:
+            binds = marks_on_top.binds(Path(workdir), list(map(_line, rows)), len(marked))
+            command = self._base(prompt, header) + self._search_options() + binds
+            return self._run(ordered, command)
 
     def _run(self, rows: list[Row], command: list[str]) -> list[str]:
         if not self._binary:
@@ -72,10 +77,16 @@ class Fzf:
     def _search_options() -> list[str]:
         return [
             "--multi", "--with-shell", config.FZF_SHELL,
-            "--bind", "tab:toggle+clear-query+first", "--bind", "change:first",
+            "--bind", "change:first",
             "--bind", f"{config.BACK_KEY}:transform:{_BACK_KEEPING_MARKS}",
             "--preview", "echo {-1}", "--preview-window", "down,3,wrap",
         ]
+
+
+def on_top(rows: list[Row], marked: tuple[int, ...]) -> list[Row]:
+    """Rows at the `marked` indexes first, in that order, then the rest."""
+    rest = [row for index, row in enumerate(rows) if index not in marked]
+    return [rows[index] for index in marked] + rest
 
 
 def _line(row: Row) -> str:

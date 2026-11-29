@@ -85,6 +85,11 @@ class DependenciesTest(unittest.TestCase):
         Prompter(fzf, None).dependencies([dep("lombok"), dep("web")], ["web"])
         self.assertEqual([fzf.rows[i].key for i in fzf.marked], ["web"])
 
+    def test_previous_choices_keep_their_marking_order(self):
+        fzf = FakeFzf([])
+        Prompter(fzf, None).dependencies([dep("lombok"), dep("web")], ["web", "lombok"])
+        self.assertEqual([fzf.rows[i].key for i in fzf.marked], ["web", "lombok"])
+
 
 if __name__ == "__main__":
     unittest.main()

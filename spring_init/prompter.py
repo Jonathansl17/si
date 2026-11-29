@@ -26,13 +26,13 @@ class Prompter:
         return value or default
 
     def dependencies(self, available: list[Dependency], chosen: list[str]) -> list[str]:
-        """Fuzzy multi-select. Already chosen ids are listed first."""
-        ordered = sorted(available, key=lambda d: d.id not in chosen)
-        width = max((len(d.id) for d in ordered), default=0)
+        """Fuzzy multi-select. Already chosen ids start marked, listed first."""
+        width = max((len(d.id) for d in available), default=0)
         rows = [Row(NONE_KEY, (" " * width, messages.DEPS_NONE, ""), "")]
         rows += [Row(d.id, (d.id.ljust(width), d.name, f"[{d.group}]"), d.description)
-                 for d in ordered]
-        marked = tuple(i for i, row in enumerate(rows) if row.key in chosen)
+                 for d in available]
+        index = {row.key: i for i, row in enumerate(rows)}
+        marked = tuple(index[key] for key in chosen if key in index)
         try:
             picked = self._fzf.search(messages.LABEL_DEPENDENCIES, rows, messages.DEPS_HEADER,
                                       marked)
