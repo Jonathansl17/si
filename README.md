@@ -45,18 +45,21 @@ order you added them, so you always see what is selected.
 
 ### Existing projects
 
-Run `si` inside a Maven project (in its folder or any subfolder) and it skips
-the form: it goes straight to the Dependencies screen, with the project's
-current dependencies already marked. Mark new ones with TAB, unmark the ones
-to drop, and press ENTER: `pom.xml` is edited in place.
+Run `si` inside a Maven or Gradle project (`pom.xml`, `build.gradle` or
+`build.gradle.kts`, in its folder or any parent) and it skips the form: it
+goes straight to the Dependencies screen, with the project's current
+dependencies already marked. Mark new ones with TAB, unmark the ones to drop,
+and press ENTER: the build file is edited in place.
 
 Changes mirror what start.spring.io would generate, so companions come and go
 with the dependency that needs them (test starters, BOM imports such as
-`spring-cloud-dependencies` and their version property). Everything else in
-the pom stays exactly as written, including comments, formatting and
-dependencies added by hand. Changes to `<build>` (for example Lombok's
-annotation processor) are not applied; `si` lists them so you can edit them
-yourself. Gradle projects are not supported yet.
+`spring-cloud-dependencies` and their version property). Everything else stays
+exactly as written, including comments, formatting and dependencies added by
+hand. In Gradle builds the `plugins { }` entries are edited too (GraalVM
+native, Hibernate); other blocks a dependency needs (`configurations`,
+`hibernate`, Maven's `<build>`) are not applied, and `si` lists them so you
+can edit them yourself. Dependencies declared through a version catalog
+(`libs.…`) are not recognised.
 
 Outside a project, `si` also looks in the subfolders. One project found is
 edited straight away; with several, a menu asks which one to edit, or offers

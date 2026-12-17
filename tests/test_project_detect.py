@@ -20,9 +20,9 @@ class FindBuildFileTest(unittest.TestCase):
         found = find_build_file(nested)
         self.assertEqual((found.path, found.tool), (self.root / "pom.xml", "maven"))
 
-    def test_gradle_is_recognised(self):
+    def test_gradle_kotlin_dsl_is_recognised(self):
         (self.root / "build.gradle.kts").write_text("")
-        self.assertEqual(find_build_file(self.root).tool, "gradle")
+        self.assertEqual(find_build_file(self.root).tool, "gradle-kotlin")
 
     def test_nearest_project_wins(self):
         (self.root / "pom.xml").write_text("<project/>")

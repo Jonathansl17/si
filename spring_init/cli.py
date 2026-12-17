@@ -63,11 +63,9 @@ def _run(namespace) -> int:
 
 
 def _edit_project(build_file, client, metadata: Metadata, prompter: Prompter) -> int:
-    if build_file.tool != config.MAVEN:
-        raise SiError(messages.ERR_GRADLE.format(path=build_file.path))
     print(messages.EDITING.format(path=build_file.path), file=sys.stderr)
     updater = DependencyUpdater(Catalog(client, metadata), metadata, prompter)
-    _report(updater.run(build_file.path), build_file.path)
+    _report(updater.run(build_file), build_file.path)
     return EXIT_OK
 
 

@@ -4,8 +4,8 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from spring_init.errors import UnsafeArchiveError, ValidationError
-from spring_init.extract import extract_zip
+from spring_init.errors import HttpError, UnsafeArchiveError, ValidationError
+from spring_init.extract import extract_zip, read_member
 
 EXECUTABLE_MODE = 0o100755
 
@@ -49,6 +49,18 @@ class ExtractTest(unittest.TestCase):
             extract_zip(archive, self.target)
         self.assertEqual((self.target / "pom.xml").read_text(), "mine")
         self.assertFalse((self.target / "a.txt").exists())
+
+
+class ReadMemberTest(unittest.TestCase):
+    def test_reads_a_top_level_file(self):
+        data = make_zip({"pom.xml": b"<project/>"})
+        self.assertEqual(read_member(data, "pom.xml", "url"), "<project/>")
+
+    def test_missing_file_or_bad_archive_is_an_http_error(self):
+        with self.assertRaises(HttpError):
+            read_member(make_zip({"other": b""}), "pom.xml", "url")
+        with self.assertRaises(HttpError):
+            read_member(b"not a zip", "pom.xml", "url")
 
 
 if __name__ == "__main__":

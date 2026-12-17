@@ -2,7 +2,8 @@
 
 from .dependency_plan import SectionChange
 from .pom import Pom, read_pom
-from .pom_layout import NEWLINE, before_line, child_indent, element_span, reindent, unit
+from .pom_layout import NEWLINE, child_indent, element_span, reindent, unit
+from .text_layout import insert_lines
 from .xml_scan import Element
 
 # Top-level order Initializr uses; a missing section goes before the first later one present.
@@ -54,16 +55,8 @@ def _section_splices(pom: Pom, after: Pom, change: SectionChange) -> list:
         section = pom.section(change.path)
         indent, level = child_indent(pom, section), unit(pom)
         text = "".join(reindent(after, wanted[key], indent, level) for key in change.add)
-        splices.append(_insert_lines(pom.source, section.inner_end, text))
+        splices.append(insert_lines(pom.source, section.inner_end, text))
     return splices
-
-
-def _insert_lines(source: str, tag_start: int, text: str) -> tuple[int, int, str]:
-    """Splice whole lines just above the tag starting at `tag_start`."""
-    position = before_line(source, tag_start)
-    if position == tag_start and source[position - 1:position] != NEWLINE:
-        text = NEWLINE + text
-    return position, position, text
 
 
 def _ensure_section(pom: Pom, path: tuple[str, ...]) -> str:
@@ -76,7 +69,7 @@ def _ensure_section(pom: Pom, path: tuple[str, ...]) -> str:
     text = _skeleton(missing, indent, level)
     anchor = _anchor(parent, missing[0]) if parent is pom.root else None
     tag_start = anchor.start if anchor else parent.inner_end
-    start, end, text = _insert_lines(pom.source, tag_start, text)
+    start, end, text = insert_lines(pom.source, tag_start, text)
     return pom.source[:start] + text + pom.source[end:]
 
 

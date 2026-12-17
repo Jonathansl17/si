@@ -35,6 +35,13 @@ class Pom:
     source: str
     root: Element
 
+    def sections(self) -> tuple:
+        return SECTIONS
+
+    def declared(self) -> list[Coordinate]:
+        """groupId:artifactId of every project dependency, in file order."""
+        return list(self.entries(DEPENDENCY_SECTION))
+
     def section(self, path: tuple[str, ...]) -> Element | None:
         return self.root.path(*path)
 
@@ -61,6 +68,10 @@ class Pom:
     def language(self) -> str:
         kotlin = config.KOTLIN_PLUGIN in self.build_artifacts()
         return config.KOTLIN_LANGUAGE if kotlin else config.JAVA_LANGUAGE
+
+    def markers(self) -> set[str]:
+        """What build-only dependencies leave behind: their <build> artifacts."""
+        return self.build_artifacts()
 
     def build_artifacts(self) -> set[str]:
         """artifactIds named anywhere under <build>: plugins and annotation processors."""

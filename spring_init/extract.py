@@ -1,11 +1,11 @@
-"""Safe zip extraction that keeps executable bits (mvnw, gradlew)."""
+"""Safe zip extraction that keeps executable bits (mvnw, gradlew), and single-file reads."""
 
 import io
 import zipfile
 from pathlib import Path
 
 from . import config, messages
-from .errors import UnsafeArchiveError, ValidationError
+from .errors import HttpError, UnsafeArchiveError, ValidationError
 
 
 def extract_zip(data: bytes, target: Path) -> list[Path]:
@@ -17,6 +17,17 @@ def extract_zip(data: bytes, target: Path) -> list[Path]:
         for info, destination in entries:
             _write_entry(archive, info, destination)
     return [destination for info, destination in entries if not info.is_dir()]
+
+
+def read_member(data: bytes, name: str, origin: str) -> str:
+    """Text of the top-level file `name` in the zip downloaded from `origin`."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            return archive.read(name).decode()
+    except KeyError as exc:
+        raise HttpError(messages.ERR_NOT_IN_ARCHIVE.format(name=name, url=origin)) from exc
+    except (zipfile.BadZipFile, UnicodeDecodeError) as exc:
+        raise HttpError(messages.ERR_BAD_ARCHIVE.format(url=origin, reason=exc)) from exc
 
 
 def _destination(root: Path, name: str) -> Path:

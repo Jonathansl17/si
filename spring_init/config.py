@@ -40,11 +40,21 @@ DEPENDENCIES_ACCEPT = "application/vnd.initializr.v2.2+json"
 BOOT_VERSION_PARAM = "bootVersion"
 LANGUAGE_PARAM = "language"
 TYPE_FIELD = "type"
-MAVEN_BUILD_TYPE = "maven-build"
 
 MAVEN = "maven"
 GRADLE = "gradle"
-BUILD_FILES = (("pom.xml", MAVEN), ("build.gradle", GRADLE), ("build.gradle.kts", GRADLE))
+GRADLE_KOTLIN = "gradle-kotlin"
+POM_FILE = "pom.xml"
+GRADLE_FILE = "build.gradle"
+GRADLE_KOTLIN_FILE = "build.gradle.kts"
+BUILD_FILES = ((POM_FILE, MAVEN), (GRADLE_FILE, GRADLE), (GRADLE_KOTLIN_FILE, GRADLE_KOTLIN))
+# Initializr project type whose archive holds a reference build file of each kind.
+PROJECT_TYPES = {MAVEN: "maven-project", GRADLE: "gradle-project",
+                 GRADLE_KOTLIN: "gradle-project-kotlin"}
+BOOT_PLUGIN = "org.springframework.boot"
+# Coordinate Initializr gives dependencies that only add build plugins.
+BUILD_ONLY_COORDINATE = ("org.springframework.boot", "spring-boot")
+GROOVY_LANGUAGE = "groovy"
 BOOT_PARENT = "spring-boot-starter-parent"
 KOTLIN_PLUGIN = "kotlin-maven-plugin"
 JAVA_LANGUAGE = "java"

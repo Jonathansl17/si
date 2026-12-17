@@ -52,10 +52,11 @@ ERR_INCOMPATIBLE_DEPS = "Not available for Spring Boot {boot}: {ids}"
 ERR_BAD_RANGE = "Invalid version range: {range}"
 ERR_BAD_VERSION = "Invalid version: {version}"
 ERR_NOT_A_POM = "Not a Maven pom: {path}"
-ERR_NO_BOOT_PARENT = ("{path} does not use spring-boot-starter-parent, "
-                      "so its Spring Boot version is unknown")
-ERR_NO_MAVEN_BUILD = "The service does not offer the '{type}' build type"
-ERR_GRADLE = "{path}: editing Gradle projects is not supported yet (pass --new to create a project)"
+ERR_NO_BOOT_VERSION = ("{path}: Spring Boot version not found (expected the "
+                       "spring-boot-starter-parent or the org.springframework.boot plugin)")
+ERR_NO_PROJECT_TYPE = "The service does not offer the '{type}' project type"
+ERR_NOT_IN_ARCHIVE = "{name} is missing from the archive returned by {url}"
+ERR_BAD_ARCHIVE = "Invalid archive from {url}: {reason}"
 
 HELP_APP = "Generate Spring Boot projects from the terminal."
 HELP_YES = "do not prompt; use flags and defaults for everything else"
