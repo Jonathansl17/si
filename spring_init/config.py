@@ -34,3 +34,23 @@ UNIX_MODE_SHIFT = 16
 WRAPPER_SCRIPTS = ("mvnw", "gradlew")
 
 PACKAGE_SEPARATOR = "."
+
+DEPENDENCIES_PATH = "/dependencies"
+DEPENDENCIES_ACCEPT = "application/vnd.initializr.v2.2+json"
+BOOT_VERSION_PARAM = "bootVersion"
+LANGUAGE_PARAM = "language"
+TYPE_FIELD = "type"
+MAVEN_BUILD_TYPE = "maven-build"
+
+MAVEN = "maven"
+GRADLE = "gradle"
+BUILD_FILES = (("pom.xml", MAVEN), ("build.gradle", GRADLE), ("build.gradle.kts", GRADLE))
+BOOT_PARENT = "spring-boot-starter-parent"
+KOTLIN_PLUGIN = "kotlin-maven-plugin"
+JAVA_LANGUAGE = "java"
+KOTLIN_LANGUAGE = "kotlin"
+DEFAULT_INDENT = "\t"
+
+SCAN_MAX_DEPTH = 6
+SCAN_SKIPPED_DIRS = frozenset({"target", "build", "node_modules", "src", "out", "bin"})
+HIDDEN_PREFIX = "."

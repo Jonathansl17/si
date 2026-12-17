@@ -28,6 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
         parser.add_argument(*flags, dest=attribute, help=help_text)
     parser.add_argument("-d", "--deps", dest="dependencies", help=messages.HELP_DEPS)
     parser.add_argument("-y", "--yes", action="store_true", help=messages.HELP_YES)
+    parser.add_argument("--new", action="store_true", help=messages.HELP_NEW)
     parser.add_argument("--here", action="store_true", help=messages.HELP_HERE)
     parser.add_argument("--list-deps", action="store_true", help=messages.HELP_LIST)
     parser.add_argument("-V", "--version", action="version",

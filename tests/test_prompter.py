@@ -2,7 +2,7 @@ import unittest
 
 from spring_init.errors import AbortedError, GoBack
 from spring_init.metadata import Dependency
-from spring_init.prompter import NONE_KEY, Prompter
+from spring_init.prompter import NEW_KEY, NONE_KEY, Prompter
 
 
 class FakeFzf:
@@ -13,6 +13,12 @@ class FakeFzf:
 
     def search(self, prompt, rows, header, marked=(), placeholder=None):
         self.rows, self.marked = rows, marked
+        return self.picked
+
+    def menu(self, prompt, rows, header):
+        self.rows = rows
+        if isinstance(self.picked, BaseException):
+            raise self.picked
         return self.picked
 
 
@@ -89,6 +95,24 @@ class DependenciesTest(unittest.TestCase):
         fzf = FakeFzf([])
         Prompter(fzf, None).dependencies([dep("lombok"), dep("web")], ["web", "lombok"])
         self.assertEqual([fzf.rows[i].key for i in fzf.marked], ["web", "lombok"])
+
+
+class ProjectTest(unittest.TestCase):
+    LABELS = [("a", "maven"), ("b/api", "gradle")]
+
+    def test_picked_row_returns_its_index(self):
+        fzf = FakeFzf("1")
+        self.assertEqual(Prompter(fzf, reader()).project(self.LABELS), 1)
+        self.assertEqual(fzf.rows[1].columns, ("b/api", "gradle"))
+
+    def test_new_project_row_is_last_and_returns_none(self):
+        fzf = FakeFzf(NEW_KEY)
+        self.assertIsNone(Prompter(fzf, reader()).project(self.LABELS))
+        self.assertEqual(fzf.rows[-1].key, NEW_KEY)
+
+    def test_going_back_cancels(self):
+        with self.assertRaises(AbortedError):
+            Prompter(FakeFzf(GoBack()), reader()).project(self.LABELS)
 
 
 if __name__ == "__main__":

@@ -23,8 +23,8 @@ class HttpClient:
         self._base_url = base_url
         self._timeout = timeout
 
-    def get_json(self, path: str, accept: str) -> dict:
-        url = self._url(path, {})
+    def get_json(self, path: str, accept: str, params: dict[str, str] | None = None) -> dict:
+        url = self._url(path, params or {})
         response = self._get(url, accept)
         try:
             return json.loads(response.body)

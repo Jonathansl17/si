@@ -43,6 +43,27 @@ order you added them, so you always see what is selected.
 | `TAB` | Add or remove a dependency |
 | `ESC` / `Ctrl-C` | Cancel |
 
+### Existing projects
+
+Run `si` inside a Maven project (in its folder or any subfolder) and it skips
+the form: it goes straight to the Dependencies screen, with the project's
+current dependencies already marked. Mark new ones with TAB, unmark the ones
+to drop, and press ENTER: `pom.xml` is edited in place.
+
+Changes mirror what start.spring.io would generate, so companions come and go
+with the dependency that needs them (test starters, BOM imports such as
+`spring-cloud-dependencies` and their version property). Everything else in
+the pom stays exactly as written, including comments, formatting and
+dependencies added by hand. Changes to `<build>` (for example Lombok's
+annotation processor) are not applied; `si` lists them so you can edit them
+yourself. Gradle projects are not supported yet.
+
+Outside a project, `si` also looks in the subfolders. One project found is
+edited straight away; with several, a menu asks which one to edit, or offers
+to create a new project instead.
+
+Pass `--new` to create a new project even when standing inside one.
+
 ### Non-interactive
 
 Any option passed as a flag is not asked. `-y` skips every prompt and uses
@@ -67,6 +88,7 @@ si -y -t maven-project -j 21 -c yaml -g com.acme -a orders \
 | `--project-version` | Project version |
 | `-d, --deps` | Comma-separated dependency ids |
 | `--list-deps` | Print dependency ids for the chosen Boot version |
+| `--new` | Create a project even inside an existing one |
 
 `SI_SERVICE_URL` points `si` at a self-hosted Initializr.
 
